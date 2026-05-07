@@ -15,7 +15,7 @@ export default function ToolGrid() {
       const matchesSearch =
         searchQuery === "" ||
         tool.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        tool.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tool.shortDescription.toLowerCase().includes(searchQuery.toLowerCase()) ||
         tool.tags.some((tag) =>
           tag.toLowerCase().includes(searchQuery.toLowerCase())
         );
@@ -42,12 +42,12 @@ export default function ToolGrid() {
       {/* Search and Filter Section */}
       <div className="space-y-4">
         <div className="relative max-w-2xl mx-auto">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#808080]" />
           <Input
             placeholder="搜索 AI 工具..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 pr-10"
+            className="pl-10 pr-10 border-[#e0e0e0] focus-visible:ring-[#0a0a0a]/20"
           />
           {searchQuery && (
             <Button
@@ -66,7 +66,7 @@ export default function ToolGrid() {
             <Badge
               key={category}
               variant={selectedCategory === category ? "default" : "outline"}
-              className="cursor-pointer px-3 py-1 text-sm hover:bg-primary/90 hover:text-primary-foreground transition-colors"
+              className="cursor-pointer px-3 py-1 text-sm hover:bg-[#0a0a0a] hover:text-white transition-colors"
               onClick={() => setSelectedCategory(category)}
             >
               {category}
@@ -76,14 +76,14 @@ export default function ToolGrid() {
       </div>
 
       {/* Results Count */}
-      <div className="text-center text-sm text-muted-foreground">
+      <div className="text-center text-sm text-[#808080]">
         找到 {filteredTools.length} 个工具
       </div>
 
       {/* Featured Tools */}
       {featuredTools.length > 0 && selectedCategory === "全部" && !searchQuery && (
         <div className="space-y-4">
-          <h2 className="text-2xl font-bold text-center">精选推荐</h2>
+          <h2 className="text-2xl font-bold text-center text-[#0a0a0a]">精选推荐</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {featuredTools.map((tool) => (
               <ToolCard key={tool.id} tool={tool} />
@@ -95,7 +95,7 @@ export default function ToolGrid() {
       {/* Regular Tools */}
       <div className="space-y-4">
         {(featuredTools.length > 0 && selectedCategory === "全部" && !searchQuery) && (
-          <h2 className="text-2xl font-bold text-center">全部工具</h2>
+          <h2 className="text-2xl font-bold text-center text-[#0a0a0a]">全部工具</h2>
         )}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {(selectedCategory === "全部" && !searchQuery ? regularTools : filteredTools).map((tool) => (
@@ -107,10 +107,10 @@ export default function ToolGrid() {
       {/* No Results */}
       {filteredTools.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-lg text-muted-foreground">没有找到匹配的工具</p>
+          <p className="text-lg text-[#808080]">没有找到匹配的工具</p>
           <Button
             variant="outline"
-            className="mt-4"
+            className="mt-4 border-[#e0e0e0] hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
             onClick={() => {
               setSearchQuery("");
               setSelectedCategory("全部");

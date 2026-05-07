@@ -1,0 +1,61 @@
+---
+interface Props {
+  authorName?: string;
+  authorTitle?: string;
+  authorBio?: string;
+  authorAvatar?: string;
+  publishedAt: string;
+  updatedAt: string;
+  readingTime?: string;
+  locale?: string;
+}
+
+const {
+  authorName = "跨境智选 StoryInk",
+  authorTitle = "跨境电商 AI 工具领域研究者",
+  authorBio = "专注研究跨境电商 AI 工具与平台运营策略，帮助新手卖家降低选型成本，提升运营效率。",
+  authorAvatar = "🏢",
+  publishedAt,
+  updatedAt,
+  readingTime = "15 分钟",
+  locale = "zh",
+} = Astro.props;
+
+const isUpdated = updatedAt !== publishedAt;
+---
+
+<div
+  class="flex flex-col sm:flex-row items-start gap-4 p-5 border border-[#e0e0e0] rounded-xl bg-white mb-6"
+  itemscope
+  itemprop="author"
+  itemtype="https://schema.org/Person"
+>
+  <div
+    class="w-12 h-12 rounded-full bg-[#f5f5f5] border border-[#e0e0e0] flex items-center justify-center text-2xl flex-shrink-0"
+    itemprop="image"
+  >
+    {authorAvatar}
+  </div>
+  <div class="flex-1 min-w-0">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 mb-2">
+      <span class="text-sm font-semibold" itemprop="name">{authorName}</span>
+      <span class="text-[12px] text-[#808080]">{authorTitle}</span>
+    </div>
+    <p class="text-[13px] text-[#404040] leading-relaxed mb-3" itemprop="description">
+      {authorBio}
+    </p>
+    <div class="flex flex-wrap gap-3 text-[11px] text-[#808080] font-mono">
+      <span class="flex items-center gap-1">
+        📝 {locale === "zh" ? "发布于" : "Published"}: {publishedAt}
+      </span>
+      {
+        isUpdated && (
+          <span class="flex items-center gap-1">
+            🔄 {locale === "zh" ? "更新于" : "Updated"}: {updatedAt}
+          </span>
+        )
+      }
+      <span class="flex items-center gap-1">⏱ {readingTime}</span>
+    </div>
+  </div>
+</div>

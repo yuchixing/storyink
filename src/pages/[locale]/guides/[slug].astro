@@ -1,0 +1,218 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import AISummary from "@/components/AISummary.astro";
+import FAQSection from "@/components/FAQSection.astro";
+import SchemaInjector from "@/components/SchemaInjector.astro";
+import AuthorCard from "@/components/AuthorCard.astro";
+import BreadcrumbSchema from "@/components/BreadcrumbSchema.astro";
+import HowToSchema from "@/components/HowToSchema.astro";
+import { getCollection } from "astro:content";
+import { t } from "@/i18n";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides");
+  const paths = [];
+  
+  for (const guide of guides) {
+    paths.push({
+      params: { locale: "zh", slug: guide.slug },
+      props: { guide },
+    });
+  }
+  
+  return paths;
+}
+
+const { locale } = Astro.params;
+const { guide } = Astro.props;
+const { Content } = await guide.render();
+
+// 从 body 中提取标题作为步骤
+const bodyContent = guide.body || '';
+const headings = bodyContent.match(/^##\s+(.+)$/gm) || [];
+const steps = headings.map((heading: string) => {
+  const title = heading.replace(/^##\s+/, '');
+  return { name: title, text: title };
+});
+
+const data = guide.data;
+
+const difficultyLabels: Record<string, string> = {
+  beginner: t(locale, "guides.difficulty.beginner"),
+  intermediate: t(locale, "guides.difficulty.intermediate"),
+  advanced: t(locale, "guides.difficulty.advanced"),
+};
+
+const difficultyColors: Record<string, { bg: string; text: string }> = {
+  beginner: { bg: "#e8f5e9", text: "#2e7d32" },
+  intermediate: { bg: "#fff3e0", text: "#ed6c02" },
+  advanced: { bg: "#fce4ec", text: "#c2185b" },
+};
+
+const articleSchema = {
+  "@id": `https://storyink.com/${locale}/guides/${guide.slug}#article`,
+  headline: data.title,
+  description: data.description,
+  author: {
+    "@type": "Organization",
+    name: data.author || "跨境智选 StoryInk",
+    url: "https://storyink.com",
+  },
+  publisher: {
+    "@type": "Organization",
+    name: "跨境智选 StoryInk",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://storyink.com/logo.png",
+    },
+  },
+  datePublished: data.publishedAt,
+  dateModified: data.updatedAt,
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": `https://storyink.com/${locale}/guides/${guide.slug}`,
+  },
+  about: {
+    "@type": "Thing",
+    name: data.targetPlatform,
+  },
+};
+---
+
+<PageShell
+  locale={locale}
+  title={`${data.title} — ${t(locale, "site.title")}`}
+  description={data.description}
+  breadcrumb={[
+    { label: t(locale, "nav.home"), href: `/${locale}` },
+    { label: t(locale, "nav.guides"), href: `/${locale}/guides` },
+    { label: data.title },
+  ]}
+>
+  <SchemaInjector type="Article" data={articleSchema} />
+  <BreadcrumbSchema
+    items={[
+      { label: t(locale, "nav.home"), href: `/${locale}` },
+      { label: t(locale, "nav.guides"), href: `/${locale}/guides` },
+      { label: data.title },
+    ]}
+    locale={locale}
+  />
+  {
+    data.howTo && (
+      <HowToSchema
+        name={data.howTo.name}
+        description={data.howTo.description}
+        totalTime={data.howTo.totalTime}
+        estimatedCost={data.howTo.estimatedCost}
+        steps={data.howTo.steps}
+      />
+    )
+  }
+
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[900px] mx-auto">
+    <!-- Guide Header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-2 mb-4">
+        <div
+          class="w-8 h-8 rounded-md flex items-center justify-center text-xs font-bold font-mono"
+          style={`background: ${data.iconBg}; color: ${data.iconColor};`}
+        >
+          {data.icon}
+        </div>
+        <span class="text-sm font-semibold">{data.targetPlatform}</span>
+        <span
+          class="px-2.5 py-1 rounded-full text-[11px] font-medium font-mono"
+          style={`background: ${data.badgeBg}; color: ${data.badgeColor};`}
+        >
+          {data.badge}
+        </span>
+        <span
+          class="px-2 py-0.5 rounded-full text-[11px] font-medium font-mono"
+          style={`background: ${difficultyColors[data.difficulty].bg}; color: ${difficultyColors[data.difficulty].text};`}
+        >
+          {difficultyLabels[data.difficulty]}
+        </span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-bold mb-3 text-[#0a0a0a]">
+        {data.title}
+      </h1>
+      <p class="text-[14px] text-[#404040] leading-relaxed mb-4">
+        {data.description}
+      </p>
+
+      <!-- Meta Info -->
+      <div class="flex flex-wrap gap-4 text-xs text-[#808080] font-mono">
+        <span class="flex items-center gap-1"
+          >💰 {t(locale, "detail.budget")}：{data.budget}</span
+        >
+        <span class="flex items-center gap-1"
+          >⏱ {t(locale, "detail.time")}：{data.time}</span
+        >
+        <span class="flex items-center gap-1"
+          >📋 {t(locale, "detail.toolCount")}：{data.toolCount}
+          {t(locale, "detail.unit")}</span
+        >
+        <span class="flex items-center gap-1"
+          >📝 {t(locale, "detail.published")}：{data.publishedAt}</span
+        >
+        <span class="flex items-center gap-1"
+          >🔄 {t(locale, "detail.lastUpdated")}：{data.updatedAt}</span
+        >
+      </div>
+    </div>
+
+    <!-- Author Card -->
+    <AuthorCard
+      authorName={data.author}
+      authorTitle={data.authorTitle}
+      authorBio={data.authorBio}
+      publishedAt={data.publishedAt}
+      updatedAt={data.updatedAt}
+      readingTime={data.readingTime}
+      locale={locale}
+    />
+
+    <!-- AI Summary -->
+    {
+      data.aiSummary && (
+        <AISummary
+          title={data.aiSummary.title}
+          summary={data.aiSummary.summary}
+          keyPoints={data.aiSummary.keyPoints}
+          locale={locale}
+        />
+      )
+    }
+
+    <!-- Main Content -->
+    <div class="prose prose-sm max-w-none mb-10">
+      <Content />
+    </div>
+
+    <!-- FAQ Section -->
+    {data.faq && data.faq.length > 0 && <FAQSection items={data.faq} locale={locale} />}
+
+    {/* CTA */}
+    <div class="p-5 border border-[#e0e0e0] rounded-xl bg-[#fafafa] text-center">
+      <div class="text-sm font-semibold mb-2">
+        📬 {t(locale, "detail.weeklyPicks")}
+      </div>
+      <div class="text-xs text-[#404040] mb-3">
+        {t(locale, "detail.subscribeDesc")}
+      </div>
+      <div class="flex gap-2 max-w-[400px] mx-auto">
+        <input
+          type="email"
+          placeholder="your@email.com"
+          class="flex-1 px-3 py-2 border border-[#e0e0e0] rounded-lg text-[13px] focus:outline-none focus:border-[#0a0a0a] bg-white"
+        />
+        <button
+          class="px-4 py-2 border border-[#0a0a0a] rounded-lg text-[13px] text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all font-mono"
+        >
+          {t(locale, "header.subscribe")}
+        </button>
+      </div>
+    </div>
+  </div>
+</PageShell>

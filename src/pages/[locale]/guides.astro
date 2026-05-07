@@ -1,0 +1,170 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import { getCollection } from "astro:content";
+import { t } from "@/i18n";
+import { locales } from "@/i18n/types";
+
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+const allGuides = await getCollection("guides");
+const guideCount = allGuides.length;
+
+const filters = {
+  platform: [
+    t(locale, "tools.filter.all"),
+    "Temu 全托管",
+    "TikTok Shop",
+    "Shopee",
+    "亚马逊",
+    "Shopify",
+    "阿里巴巴国际站",
+  ],
+  difficulty: [
+    t(locale, "tools.filter.all"),
+    t(locale, "guides.difficulty.beginner"),
+    t(locale, "guides.difficulty.intermediate"),
+    t(locale, "guides.difficulty.advanced"),
+  ],
+  budget: [
+    t(locale, "tools.filter.all"),
+    t(locale, "tool.free"),
+    "<$50/月",
+    "$50-200/月",
+  ],
+};
+---
+
+<PageShell
+  locale={locale}
+  breadcrumb={[{ label: t(locale, "nav.guides") }]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight mb-2">
+        {t(locale, "guides.title")}
+      </h1>
+      <p class="text-[15px] text-[#404040]">
+        {t(locale, "guides.subtitle").replace("{count}", String(guideCount))}
+      </p>
+    </div>
+
+    <!-- Filters -->
+    <div class="flex flex-wrap gap-4 mb-6">
+      <div>
+        <div
+          class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono"
+        >
+          {t(locale, "tools.filter.platform")}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {
+            filters.platform.map((tag, i) => (
+              <span
+                class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${
+                  i === 0
+                    ? "border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]"
+                    : "border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
+                }`}
+              >
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <div>
+        <div
+          class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono"
+        >
+          {t(locale, "guides.filter.difficulty")}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {
+            filters.difficulty.map((tag, i) => (
+              <span
+                class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${
+                  i === 0
+                    ? "border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]"
+                    : "border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
+                }`}
+              >
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <div>
+        <div
+          class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono"
+        >
+          {t(locale, "guides.filter.budget")}
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          {
+            filters.budget.map((tag, i) => (
+              <span
+                class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${
+                  i === 0
+                    ? "border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]"
+                    : "border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]"
+                }`}
+              >
+                {tag}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Guide List -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {
+        allGuides.map((guide) => (
+          <a
+            href={`/${locale}/guides/${guide.slug}`}
+            class="border border-[#e0e0e0] rounded-xl p-5 bg-white hover:border-[#404040] hover:shadow-sm transition-all cursor-pointer group"
+          >
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div
+                  class="w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold font-mono"
+                  style={`background: ${guide.data.iconBg}; color: ${guide.data.iconColor};`}
+                >
+                  {guide.data.icon}
+                </div>
+                <span class="text-sm font-semibold">
+                  {guide.data.targetPlatform}
+                </span>
+              </div>
+              <span
+                class="px-2.5 py-1 rounded-full text-[11px] font-medium font-mono"
+                style={`background: ${guide.data.badgeBg}; color: ${guide.data.badgeColor};`}
+              >
+                {guide.data.badge}
+              </span>
+            </div>
+            <h3 class="text-[15px] font-semibold mb-2 leading-snug group-hover:text-[#ff6b35] transition-colors">
+              {guide.data.title}
+            </h3>
+            <p class="text-[13px] text-[#404040] mb-4 leading-relaxed">
+              {guide.data.description}
+            </p>
+            <div class="flex gap-4 text-xs text-[#808080] font-mono">
+              <span class="flex items-center gap-1">💰 {guide.data.budget}</span>
+              <span class="flex items-center gap-1">⏱ {guide.data.time}</span>
+              <span class="flex items-center gap-1">
+                📋 {guide.data.toolCount} {t(locale, "detail.unitTool")}
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</PageShell>

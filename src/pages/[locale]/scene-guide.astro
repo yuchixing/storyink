@@ -1,0 +1,89 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import { t } from "@/i18n";
+import { locales } from "@/i18n/types";
+import { getSceneGuideData } from "@/i18n/data/scene-guide";
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+const data = getSceneGuideData(locale);
+---
+
+<PageShell
+  locale={locale}
+  breadcrumb={[
+    { label: t(locale, 'sceneGuide.breadcrumb') }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight mb-2">{t(locale, 'sceneGuide.title')}</h1>
+      <p class="text-[15px] text-[#404040]">{t(locale, 'sceneGuide.subtitle')}</p>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="flex gap-4 mb-8 overflow-x-auto pb-2">
+      {data.steps.map((step, i) => (
+        <div class={`flex-shrink-0 flex items-center gap-3 px-4 py-3 rounded-lg border ${i === 0 ? 'border-[#0a0a0a] bg-[#f5f5f5]' : 'border-[#e0e0e0] bg-white'}`}>
+          <span class="text-xs font-mono text-[#808080]">{step.num}</span>
+          <div>
+            <div class="text-sm font-semibold">{step.title}</div>
+            <div class="text-xs text-[#808080]">{step.desc}</div>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Step 1: Platform Selection -->
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold mb-4">{data.stepTitles.platform}</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+        {data.platforms.map(platform => (
+          <button class="p-4 border border-[#e0e0e0] rounded-xl bg-white hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all text-center">
+            <div class="text-2xl mb-2">◈</div>
+            <div class="text-sm font-medium">{platform}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Step 2: Operation Selection -->
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold mb-4">{data.stepTitles.operation}</h2>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        {data.operations.map(op => (
+          <button class="p-4 border border-[#e0e0e0] rounded-xl bg-white hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all text-center">
+            <div class="text-2xl mb-2">◉</div>
+            <div class="text-sm font-medium">{op}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Step 3: Budget Selection -->
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold mb-4">{data.stepTitles.budget}</h2>
+      <div class="flex gap-3">
+        {data.budgets.map(budget => (
+          <button class="flex-1 p-4 border border-[#e0e0e0] rounded-xl bg-white hover:border-[#0a0a0a] hover:bg-[#f5f5f5] transition-all text-center">
+            <div class="text-sm font-medium">{budget}</div>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex gap-3">
+      <a href={`/${locale}/tools`} class="px-5 py-2.5 border border-[#0a0a0a] rounded-lg text-[13px] text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all">
+        {t(locale, 'sceneGuide.browseAll')}
+      </a>
+      <a href={`/${locale}/guides`} class="px-5 py-2.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a] transition-all">
+        {t(locale, 'sceneGuide.viewGuides')}
+      </a>
+    </div>
+  </div>
+</PageShell>

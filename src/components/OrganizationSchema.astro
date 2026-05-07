@@ -1,0 +1,69 @@
+---
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://storyink.com/#organization",
+  "name": "跨境智选 StoryInk",
+  "alternateName": "StoryInk",
+  "url": "https://storyink.com",
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://storyink.com/logo.png",
+    "width": 600,
+    "height": 60
+  },
+  "description": "专注服务中国跨境电商新手卖家的 AI 工具导航站与深度内容平台",
+  "foundingDate": "2025",
+  "founders": [
+    {
+      "@type": "Person",
+      "name": "StoryInk 团队"
+    }
+  ],
+  "contactPoint": [
+    {
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      "email": "hello@storyink.com",
+      "availableLanguage": ["zh", "en"]
+    }
+  ],
+  "sameAs": [
+    "https://github.com/storyink"
+  ],
+  "knowsAbout": [
+    "跨境电商",
+    "AI 工具",
+    "Temu 全托管",
+    "TikTok Shop",
+    "亚马逊运营",
+    "Shopify 独立站",
+    "Shopee 东南亚",
+    "阿里巴巴国际站"
+  ]
+};
+
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://storyink.com/#website",
+  "url": "https://storyink.com",
+  "name": "跨境智选 StoryInk",
+  "description": "专注服务中国跨境电商新手卖家的 AI 工具导航站与深度内容平台",
+  "publisher": {
+    "@id": "https://storyink.com/#organization"
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://storyink.com/{locale}/tools?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  },
+  "inLanguage": ["zh-CN", "en-US"]
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+<script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />

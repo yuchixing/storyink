@@ -11,6 +11,10 @@ build/
 .env
 .env.local
 .env.*.local
+.env.deploy
+env.deploy
+*.deploy.local
+deploy.env
 
 # IDE
 .vscode/

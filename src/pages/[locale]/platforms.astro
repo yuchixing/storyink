@@ -1,0 +1,57 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import { marketplaces } from "@/data/platforms";
+import { translatePlatform } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { locales } from "@/i18n/types";
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+const translatedPlatforms = marketplaces.map(p => translatePlatform(p, locale));
+const platformCount = translatedPlatforms.length;
+---
+
+<PageShell
+  locale={locale}
+  breadcrumb={[
+    { label: t(locale, 'nav.platforms') }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight mb-2">{t(locale, 'platforms.title')}</h1>
+      <p class="text-[15px] text-[#404040]">{t(locale, 'platforms.subtitle').replace('{count}', String(platformCount))}</p>
+    </div>
+
+    <!-- Platform Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {translatedPlatforms.map(platform => (
+        <a href={`/${locale}/platforms/${platform.slug}`} class="border border-[#e0e0e0] rounded-xl p-5 bg-white hover:border-[#404040] hover:shadow-sm transition-all cursor-pointer group">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-9 h-9 rounded-md flex items-center justify-center text-sm font-bold font-mono" style={`background: ${platform.iconBg}; color: ${platform.iconColor};`}>
+              {platform.icon}
+            </div>
+            <div>
+              <h3 class="text-[15px] font-semibold">{platform.name}</h3>
+              <span class="text-[11px] text-[#808080] font-mono">{platform.shortName}</span>
+            </div>
+          </div>
+          <p class="text-[13px] text-[#404040] mb-3 leading-relaxed">{platform.description}</p>
+          <div class="flex flex-wrap gap-1.5 mb-3">
+            {platform.features.map(feature => (
+              <span class="px-2 py-0.5 rounded text-[11px] text-[#808080] bg-[#f5f5f5] font-mono">{feature}</span>
+            ))}
+          </div>
+          <div class="flex gap-4 text-xs text-[#808080] font-mono pt-3 border-t border-[#e0e0e0]">
+            <span>{t(locale, 'detail.difficulty')}: {platform.difficulty}</span>
+            <span>{t(locale, 'detail.startupCost')}: {platform.startupCost}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</PageShell>
