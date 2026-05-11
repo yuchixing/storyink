@@ -1,0 +1,48 @@
+---
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  items: FAQItem[];
+  locale?: string;
+}
+
+const { items, locale = 'zh' } = Astro.props;
+
+const faqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": items.map(item => ({
+    "@type": "Question",
+    "name": item.question,
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": item.answer
+    }
+  }))
+};
+---
+
+<div class="faq-section border border-[#e0e0e0] rounded-xl p-5 bg-white mb-6">
+  <h2 class="text-base font-semibold mb-4">
+    {locale === 'zh' ? '常见问题' : 'Frequently Asked Questions'}
+  </h2>
+  <div class="flex flex-col gap-4">
+    {items.map((item, index) => (
+      <div class="faq-item" itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
+        <h3 class="text-sm font-semibold text-[#0a0a0a] mb-2" itemprop="name">
+          {index + 1}. {item.question}
+        </h3>
+        <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
+          <p class="text-[13px] text-[#404040] leading-relaxed" itemprop="text">
+            {item.answer}
+          </p>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />

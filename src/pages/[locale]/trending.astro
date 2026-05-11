@@ -1,0 +1,148 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import ToolListItem from "@/components/ToolListItem.astro";
+import { aiTools } from "@/data/tools";
+import { guides } from "@/data/guides";
+import { categories } from "@/data/tools";
+import { getTopRatedToolsLocale, getAffordableToolsLocale, translateTool, translateGuide } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { locales } from "@/i18n/types";
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+
+const stats = {
+  total: aiTools.length,
+  free: aiTools.filter(t => t.pricingType === '免费').length,
+  chinese: aiTools.filter(t => t.chineseSupport).length,
+  trial: aiTools.filter(t => t.freeTrial).length,
+};
+
+const topRated = getTopRatedToolsLocale(5, locale);
+const affordable = getAffordableToolsLocale(5, locale);
+const freeTrial = aiTools.filter(t => t.freeTrial).slice(0, 5).map(tool => translateTool(tool, locale));
+const chineseSupport = aiTools.filter(t => t.chineseSupport).slice(0, 5).map(tool => translateTool(tool, locale));
+
+const newestGuides = [...guides].reverse().slice(0, 3).map(guide => translateGuide(guide, locale));
+---
+
+<PageShell
+  locale={locale}
+  breadcrumb={[
+    { label: t(locale, 'nav.trending') }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight mb-2">{t(locale, 'trending.title')}</h1>
+      <p class="text-[15px] text-[#404040]">{t(locale, 'trending.subtitle')}</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div class="border border-[#e0e0e0] rounded-xl p-4 bg-white">
+        <div class="text-[11px] text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'trending.stats.total')}</div>
+        <div class="text-2xl font-medium text-[#0a0a0a] font-mono">{stats.total}</div>
+      </div>
+      <div class="border border-[#e0e0e0] rounded-xl p-4 bg-white">
+        <div class="text-[11px] text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'trending.stats.free')}</div>
+        <div class="text-2xl font-medium text-[#0a0a0a] font-mono">{stats.free}</div>
+      </div>
+      <div class="border border-[#e0e0e0] rounded-xl p-4 bg-white">
+        <div class="text-[11px] text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'trending.stats.chinese')}</div>
+        <div class="text-2xl font-medium text-[#0a0a0a] font-mono">{stats.chinese}</div>
+      </div>
+      <div class="border border-[#e0e0e0] rounded-xl p-4 bg-white">
+        <div class="text-[11px] text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'trending.stats.trial')}</div>
+        <div class="text-2xl font-medium text-[#0a0a0a] font-mono">{stats.trial}</div>
+      </div>
+    </div>
+
+    <!-- Top Rated -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>⭐</span>
+          <span>{t(locale, 'trending.topRated')}</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3">
+        {topRated.map(tool => (
+          <ToolListItem tool={tool} locale={locale} />
+        ))}
+      </div>
+    </div>
+
+    <!-- Two Column Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+      <!-- Affordable -->
+      <div>
+        <div class="flex items-center gap-2 text-base font-semibold mb-4">
+          <span>💰</span>
+          <span>{t(locale, 'trending.affordable')}</span>
+        </div>
+        <div class="flex flex-col gap-3">
+          {affordable.map(tool => (
+            <ToolListItem tool={tool} locale={locale} />
+          ))}
+        </div>
+      </div>
+
+      <!-- Free Trial -->
+      <div>
+        <div class="flex items-center gap-2 text-base font-semibold mb-4">
+          <span>🎁</span>
+          <span>{t(locale, 'trending.freeTrial')}</span>
+        </div>
+        <div class="flex flex-col gap-3">
+          {freeTrial.map(tool => (
+            <ToolListItem tool={tool} locale={locale} />
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Chinese Support -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>🇨🇳</span>
+          <span>{t(locale, 'trending.chineseSupport')}</span>
+        </div>
+      </div>
+      <div class="flex flex-col gap-3">
+        {chineseSupport.map(tool => (
+          <ToolListItem tool={tool} locale={locale} />
+        ))}
+      </div>
+    </div>
+
+    <!-- Newest Guides -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>📚</span>
+          <span>{t(locale, 'trending.newestGuides')}</span>
+        </div>
+        <a href={`/${locale}/guides`} class="text-xs text-[#808080] hover:text-[#0a0a0a] font-mono">{t(locale, 'detail.viewAll')}</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {newestGuides.map(guide => (
+          <a href={`/${locale}/guides/${guide.slug}`} class="border border-[#e0e0e0] rounded-xl p-4 bg-white hover:border-[#404040] hover:shadow-sm transition-all cursor-pointer group">
+            <div class="flex items-center gap-2 mb-2">
+              <div class="w-6 h-6 rounded flex items-center justify-center text-xs font-bold font-mono" style={`background: ${guide.iconBg}; color: ${guide.iconColor};`}>
+                {guide.icon}
+              </div>
+              <span class="text-xs text-[#808080] font-mono">{guide.targetPlatform}</span>
+            </div>
+            <h3 class="text-sm font-semibold group-hover:text-[#ff6b35] transition-colors">{guide.title}</h3>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</PageShell>

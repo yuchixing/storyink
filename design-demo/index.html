@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>跨境智选 - 跨境电商 AI 工具决策伙伴</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-primary: #0a0a0a;
+      --color-bg: #fafafa;
+      --color-surface: #ffffff;
+      --color-border: #e0e0e0;
+      --color-border-hover: #404040;
+      --color-text: #0a0a0a;
+      --color-text-secondary: #404040;
+      --color-text-muted: #808080;
+      --color-accent: #ff6b35;
+      --color-accent-light: #fff3ef;
+      --color-success: #2e7d32;
+      --color-success-light: #e8f5e9;
+      --color-info: #1565c0;
+      --color-info-light: #e3f2fd;
+      --color-warning: #ed6c02;
+      --font-body: 'Noto Sans SC', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--color-text);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .nav-logo-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .nav-link {
+      padding: 6px 14px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: var(--color-text-secondary);
+      font-size: 14px;
+      font-weight: 400;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover, .nav-link.active {
+      color: var(--color-text);
+      background: #f5f5f5;
+    }
+
+    .nav-search {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .nav-search input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #f5f5f5;
+      font-family: var(--font-body);
+      transition: all 0.2s;
+    }
+
+    .nav-search input:focus {
+      outline: none;
+      border-color: var(--color-border-hover);
+      background: var(--color-surface);
+    }
+
+    .nav-search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 48px 24px;
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      background: var(--color-accent-light);
+      color: var(--color-accent);
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--color-text-secondary);
+      margin-bottom: 28px;
+      max-width: 480px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.85;
+    }
+
+    .btn-outline {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--color-border-hover);
+    }
+
+    /* Stats Bar */
+    .stats {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 20px 24px;
+    }
+
+    .stats-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      gap: 40px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Section */
+    .section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title-icon {
+      font-size: 16px;
+    }
+
+    .section-link {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      text-decoration: none;
+    }
+
+    .section-link:hover {
+      color: var(--color-text);
+    }
+
+    /* Guide Cards */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .guide-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 24px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .guide-card:hover {
+      border-color: var(--color-border-hover);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .guide-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .guide-card-platform {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .guide-card-platform-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .guide-card-badge {
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .guide-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .guide-card-desc {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.6;
+    }
+
+    .guide-card-meta {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .guide-card-meta-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Tool Cards */
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tool-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .tool-card:hover {
+      border-color: var(--color-border-hover);
+    }
+
+    .tool-card-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: #f5f5f5;
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tool-card-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tool-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .tool-card-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .tool-card-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-warning);
+    }
+
+    .tool-card-desc {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    .tool-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tool-card-price {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .tool-card-tag {
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .tag-free {
+      background: var(--color-success-light);
+      color: var(--color-success);
+    }
+
+    .tag-trial {
+      background: var(--color-info-light);
+      color: var(--color-info);
+    }
+
+    .tag-category {
+      background: #f5f5f5;
+      color: var(--color-text-secondary);
+    }
+
+    .tag-no-chinese {
+      background: #fafafa;
+      color: var(--color-text-muted);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Article Cards */
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      background: var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--color-border);
+    }
+
+    .article-item {
+      background: var(--color-surface);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .article-item:hover {
+      background: #fafafa;
+    }
+
+    .article-number {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--color-text-muted);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .article-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .article-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .article-meta {
+      font-size: 12px;
+      color: var(--color-text-muted);
+    }
+
+    .article-arrow {
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--color-border);
+      padding: 32px 24px;
+      margin-top: 40px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .footer-left {
+      font-size: 13px;
+      color: var(--color-text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-link {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      text-decoration: none;
+    }
+
+    .footer-link:hover {
+      color: var(--color-text);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-title {
+        font-size: 28px;
+      }
+
+      .stats-inner {
+        gap: 24px;
+        flex-wrap: wrap;
+      }
+
+      .guide-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tool-card {
+        flex-direction: column;
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-logo">
+        <div class="nav-logo-icon">跨</div>
+        <span>跨境智选</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#guides" class="nav-link active">选型指南</a>
+        <a href="#tools" class="nav-link">工具目录</a>
+        <a href="#articles" class="nav-link">最新文章</a>
+      </div>
+
+      <div class="nav-search">
+        <span class="nav-search-icon">⌕</span>
+        <input type="text" placeholder="搜索工具、指南...">
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-tag">
+        <span>◈</span>
+        <span>专注中国新手卖家</span>
+      </div>
+      <h1 class="hero-title">跨境电商 AI 工具<br>决策伙伴</h1>
+      <p class="hero-subtitle">不是"功能最全"，而是"新手最懂"。帮你找到真正适合的 AI 工具，少花冤枉钱。</p>
+      <div class="hero-actions">
+        <a href="#guides" class="btn btn-primary">
+          <span>→</span>
+          按平台找工具
+        </a>
+        <a href="#tools" class="btn btn-outline">
+          <span>⌕</span>
+          浏览全部工具
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats -->
+  <section class="stats">
+    <div class="stats-inner">
+      <div class="stat-item">
+        <span class="stat-value">32</span>
+        <span class="stat-label">款工具</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">8</span>
+        <span class="stat-label">篇指南</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">4</span>
+        <span class="stat-label">个平台</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value">16</span>
+        <span class="stat-label">运营环节</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guides Section -->
+  <section class="section" id="guides">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-title-icon">🎯</span>
+        新手快速启动
+      </h2>
+      <a href="#" class="section-link">查看全部指南 →</a>
+    </div>
+
+    <div class="guide-grid">
+      <!-- Temu Guide -->
+      <div class="guide-card animate-in delay-1">
+        <div class="guide-card-header">
+          <div class="guide-card-platform">
+            <div class="guide-card-platform-icon" style="background: #fce4ec; color: #c2185b;">T</div>
+            <span>Temu 全托管</span>
+          </div>
+          <span class="guide-card-badge" style="background: var(--color-success-light); color: var(--color-success);">零门槛</span>
+        </div>
+        <h3 class="guide-card-title">Temu 全托管新手卖家的 AI 工具栈</h3>
+        <p class="guide-card-desc">从选品到发货，零佣金模式下需要哪些工具？月预算控制在 $30 以内的完整方案。</p>
+        <div class="guide-card-meta">
+          <span class="guide-card-meta-item">
+            <span>💰</span>
+            <span>月预算 <$30</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>⏱</span>
+            <span>1-2 周上手</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>📋</span>
+            <span>5 个工具</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- TikTok Shop Guide -->
+      <div class="guide-card animate-in delay-2">
+        <div class="guide-card-header">
+          <div class="guide-card-platform">
+            <div class="guide-card-platform-icon" style="background: #e3f2fd; color: #1565c0;">T</div>
+            <span>TikTok Shop</span>
+          </div>
+          <span class="guide-card-badge" style="background: var(--color-info-light); color: var(--color-info);">流量红利</span>
+        </div>
+        <h3 class="guide-card-title">TikTok Shop 新手起步：内容生产工具包</h3>
+        <p class="guide-card-desc">短视频脚本、产品图、直播助手...帮你搞定 TikTok 内容生产的全套 AI 工具。</p>
+        <div class="guide-card-meta">
+          <span class="guide-card-meta-item">
+            <span>💰</span>
+            <span>月预算 <$50</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>⏱</span>
+            <span>2-3 周上手</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>📋</span>
+            <span>7 个工具</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Shopee Guide -->
+      <div class="guide-card animate-in delay-3">
+        <div class="guide-card-header">
+          <div class="guide-card-platform">
+            <div class="guide-card-platform-icon" style="background: #e8f5e9; color: #2e7d32;">S</div>
+            <span>Shopee</span>
+          </div>
+          <span class="guide-card-badge" style="background: #fff3e0; color: #e65100;">东南亚</span>
+        </div>
+        <h3 class="guide-card-title">Shopee 东南亚市场：多语言运营工具指南</h3>
+        <p class="guide-card-desc">泰语、越南语、印尼语...跨语言 Listing 优化和客服自动化的工具选择。</p>
+        <div class="guide-card-meta">
+          <span class="guide-card-meta-item">
+            <span>💰</span>
+            <span>月预算 <$40</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>⏱</span>
+            <span>2-4 周上手</span>
+          </span>
+          <span class="guide-card-meta-item">
+            <span>📋</span>
+            <span>6 个工具</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools Section -->
+  <section class="section" id="tools">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-title-icon">🔥</span>
+        热门工具
+      </h2>
+      <a href="#" class="section-link">查看全部 32 款 →</a>
+    </div>
+
+    <div class="tool-list">
+      <!-- Tool 1 -->
+      <div class="tool-card animate-in">
+        <div class="tool-card-logo" style="background: #fce4ec; color: #c2185b;">H</div>
+        <div class="tool-card-body">
+          <div class="tool-card-header">
+            <span class="tool-card-name">Helium 10</span>
+            <span class="tool-card-rating">
+              <span>★</span>
+              <span>4.5</span>
+            </span>
+          </div>
+          <p class="tool-card-desc">亚马逊全链路 AI 工具套件，覆盖选品、Listing 优化、关键词研究、库存管理</p>
+          <div class="tool-card-meta">
+            <span class="tool-card-price">$39/月起</span>
+            <span class="tool-card-tag tag-category">AI 选品</span>
+            <span class="tool-card-tag tag-trial">🆓 免费试用</span>
+            <span class="tool-card-tag tag-no-chinese">❌ 无中文</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 2 -->
+      <div class="tool-card animate-in">
+        <div class="tool-card-logo" style="background: #e3f2fd; color: #1565c0;">店</div>
+        <div class="tool-card-body">
+          <div class="tool-card-header">
+            <span class="tool-card-name">店小秘</span>
+            <span class="tool-card-rating">
+              <span>★</span>
+              <span>4.4</span>
+            </span>
+          </div>
+          <p class="tool-card-desc">多平台 ERP，订单、库存、物流一站式管理，支持亚马逊/Shopee/eBay</p>
+          <div class="tool-card-meta">
+            <span class="tool-card-price">¥200/月起</span>
+            <span class="tool-card-tag tag-category">库存管理</span>
+            <span class="tool-card-tag tag-trial">🆓 免费试用</span>
+            <span class="tool-card-tag tag-free">✅ 中文支持</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 3 -->
+      <div class="tool-card animate-in">
+        <div class="tool-card-logo" style="background: #e8f5e9; color: #2e7d32;">D</div>
+        <div class="tool-card-body">
+          <div class="tool-card-header">
+            <span class="tool-card-name">Dropship.io</span>
+            <span class="tool-card-rating">
+              <span>★</span>
+              <span>4.1</span>
+            </span>
+          </div>
+          <p class="tool-card-desc">TikTok 趋势追踪、竞品监控，AI 选品研究，适合 TikTok Shop 卖家</p>
+          <div class="tool-card-meta">
+            <span class="tool-card-price">$29/月起</span>
+            <span class="tool-card-tag tag-category">AI 选品</span>
+            <span class="tool-card-tag tag-trial">🆓 免费试用</span>
+            <span class="tool-card-tag tag-no-chinese">❌ 无中文</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 4 -->
+      <div class="tool-card animate-in">
+        <div class="tool-card-logo" style="background: #fff3e0; color: #e65100;">阿</div>
+        <div class="tool-card-body">
+          <div class="tool-card-header">
+            <span class="tool-card-name">阿里国际站 AI 生意助手</span>
+            <span class="tool-card-rating">
+              <span>★</span>
+              <span>4.0</span>
+            </span>
+          </div>
+          <p class="tool-card-desc">全链路 AI 助手，选品、发品、客服、营销全覆盖，B2B 卖家首选</p>
+          <div class="tool-card-meta">
+            <span class="tool-card-price">免费</span>
+            <span class="tool-card-tag tag-category">AI 选品</span>
+            <span class="tool-card-tag tag-free">✅ 中文支持</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Articles Section -->
+  <section class="section" id="articles">
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="section-title-icon">📚</span>
+        最新指南
+      </h2>
+      <a href="#" class="section-link">查看全部 →</a>
+    </div>
+
+    <div class="article-list">
+      <div class="article-item">
+        <span class="article-number">01</span>
+        <div class="article-content">
+          <div class="article-title">Temu 新手需要哪些 AI 工具？月预算 $30 的完整方案</div>
+          <div class="article-meta">2026.05.04 · 选型指南 · Temu</div>
+        </div>
+        <span class="article-arrow">→</span>
+      </div>
+      <div class="article-item">
+        <span class="article-number">02</span>
+        <div class="article-content">
+          <div class="article-title">TikTok Shop 内容生产：AI 视频脚本 vs 真人拍摄成本对比</div>
+          <div class="article-meta">2026.05.03 · 成本分析 · TikTok Shop</div>
+        </div>
+        <span class="article-arrow">→</span>
+      </div>
+      <div class="article-item">
+        <span class="article-number">03</span>
+        <div class="article-content">
+          <div class="article-title">Shopee 多语言 Listing：Perci.ai  vs 谷歌翻译效果实测</div>
+          <div class="article-meta">2026.05.02 · 工具对比 · Shopee</div>
+        </div>
+        <span class="article-arrow">→</span>
+      </div>
+      <div class="article-item">
+        <span class="article-number">04</span>
+        <div class="article-content">
+          <div class="article-title">独立站新手：Shopify + AI 工具快速启动，月预算 $50 方案</div>
+          <div class="article-meta">2026.05.01 · 选型指南 · Shopify</div>
+        </div>
+        <span class="article-arrow">→</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        © 2026 跨境智选 · 专注中国跨境电商新手卖家的 AI 工具决策
+      </div>
+      <div class="footer-links">
+        <a href="#" class="footer-link">关于我们</a>
+        <a href="#" class="footer-link">工具收录</a>
+        <a href="#" class="footer-link">隐私政策</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

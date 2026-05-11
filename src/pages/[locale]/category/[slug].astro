@@ -1,0 +1,40 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import ToolListItem from "@/components/ToolListItem.astro";
+import { getCategoryBySlugLocale, getToolsByCategoryLocale } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { createCategoryPaths } from "@/i18n/paths";
+
+export function getStaticPaths() {
+  return createCategoryPaths();
+}
+
+const { locale, slug } = Astro.params;
+const categoryName = getCategoryBySlugLocale(slug, locale) || slug;
+const categoryTools = getToolsByCategoryLocale(categoryName, locale);
+---
+
+<PageShell
+  locale={locale}
+  title={`${categoryName} — ${t(locale, 'site.title')}`}
+  breadcrumb={[
+    { label: t(locale, 'nav.home'), href: `/${locale}` },
+    { label: t(locale, 'nav.tools'), href: `/${locale}/tools` },
+    { label: categoryName }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Header -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight mb-2">{categoryName}</h1>
+      <p class="text-[15px] text-[#404040]">{categoryTools.length} {categoryName} {t(locale, 'detail.toolsCount')}</p>
+    </div>
+
+    <!-- Tool List -->
+    <div class="flex flex-col gap-3">
+      {categoryTools.map(tool => (
+        <ToolListItem tool={tool} locale={locale} />
+      ))}
+    </div>
+  </div>
+</PageShell>

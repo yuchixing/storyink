@@ -1,0 +1,219 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import ToolListItem from "@/components/ToolListItem.astro";
+import { getSimilarToolsLocale, translateTool } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { createToolPaths } from "@/i18n/paths";
+
+export function getStaticPaths() {
+  return createToolPaths();
+}
+
+const { locale } = Astro.params;
+const { tool } = Astro.props;
+
+const translatedTool = translateTool(tool, locale);
+const similarTools = getSimilarToolsLocale(tool.slug, 3, locale);
+
+const priceDisplay = translatedTool.startingPrice
+  ? `$${translatedTool.startingPrice}${translatedTool.billingCycle === "monthly" ? t(locale, 'tool.perMonth') : ""}${t(locale, 'detail.unit')}`
+  : t(locale, 'tool.free');
+
+const priceLevelDisplay = {
+  free: t(locale, 'detail.priceLevel') === 'Price Level' ? "Free" : "免费",
+  budget: t(locale, 'detail.priceLevel') === 'Price Level' ? "Budget (<$50/mo)" : "轻量级 (<$50/月)",
+  standard: t(locale, 'detail.priceLevel') === 'Price Level' ? "Standard ($50-200/mo)" : "专业级 ($50-200/月)",
+  premium: t(locale, 'detail.priceLevel') === 'Price Level' ? "Premium ($200+/mo)" : "企业级 ($200+/月)",
+  enterprise: t(locale, 'detail.priceLevel') === 'Price Level' ? "Enterprise" : "定制方案",
+}[translatedTool.priceLevel];
+
+const billingCycleLabels: Record<string, string> = {
+  monthly: t(locale, 'detail.priceLevel') === 'Price Level' ? "Monthly" : "月付",
+  yearly: t(locale, 'detail.priceLevel') === 'Price Level' ? "Yearly" : "年付",
+};
+---
+
+<PageShell
+  locale={locale}
+  title={`${translatedTool.name} — ${t(locale, 'site.title')}`}
+  breadcrumb={[
+    { label: t(locale, 'nav.home'), href: `/${locale}` },
+    { label: t(locale, 'nav.tools'), href: `/${locale}/tools` },
+    { label: translatedTool.name }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[900px] mx-auto">
+    <!-- Tool Header -->
+    <div class="mb-8">
+      <div class="flex items-start gap-4 mb-4">
+        <div class="w-14 h-14 rounded-xl bg-[#f5f5f5] border border-[#e0e0e0] flex items-center justify-center text-xl font-bold font-mono flex-shrink-0">
+          {translatedTool.name.charAt(0)}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-3 mb-1 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold">{translatedTool.name}</h1>
+            <span class="text-[13px] font-medium text-[#ed6c02] font-mono">★ {translatedTool.rating}</span>
+          </div>
+          <p class="text-[13px] text-[#404040] leading-relaxed">{translatedTool.shortDescription}</p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex gap-3 flex-wrap">
+        <a href={translatedTool.websiteUrl} target="_blank" rel="noopener noreferrer"
+          class="px-5 py-2.5 border border-[#0a0a0a] rounded-lg text-[13px] text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all flex items-center gap-2">
+          <span>→</span>
+          <span>{t(locale, 'detail.visitWebsite')}</span>
+        </a>
+        {translatedTool.freeTrial && (
+          <span class="px-4 py-2.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white flex items-center gap-2">
+            <span>🆓</span>
+            <span>{t(locale, 'tool.freeTrial')}</span>
+          </span>
+        )}
+      </div>
+    </div>
+
+    <!-- Key Info Grid -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8 p-4 border border-[#e0e0e0] rounded-xl bg-white">
+      <div>
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.price')}</div>
+        <div class="text-[15px] font-medium font-mono">{priceDisplay}</div>
+        <div class="text-[11px] text-[#808080] mt-0.5">{priceLevelDisplay}</div>
+      </div>
+      <div>
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.category')}</div>
+        <div class="text-[15px] font-medium">{translatedTool.category}</div>
+      </div>
+      <div>
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.chineseSupport')}</div>
+        <div class="text-[15px] font-medium">
+          {translatedTool.chineseSupport ? (
+            <span class="text-[#2e7d32]">✅ {t(locale, 'detail.yes')}</span>
+          ) : (
+            <span class="text-[#808080]">❌ {t(locale, 'detail.no')}</span>
+          )}
+        </div>
+      </div>
+      <div>
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.status')}</div>
+        <div class="text-[15px] font-medium">
+          {translatedTool.accessStatus === "available" ? (
+            <span class="text-[#2e7d32]">● {t(locale, 'detail.available')}</span>
+          ) : (
+            <span class="text-[#ed6c02]">○ {translatedTool.accessStatus}</span>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>◈</span>
+        <span>{t(locale, 'detail.about')}</span>
+      </h2>
+      <p class="text-[14px] text-[#404040] leading-relaxed">{translatedTool.description}</p>
+    </div>
+
+    <!-- Platforms -->
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>◎</span>
+        <span>{t(locale, 'detail.platforms')}</span>
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {translatedTool.supportedPlatforms.map((p) => (
+          <span class="px-3 py-1.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white">{p}</span>
+        ))}
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>▲</span>
+        <span>{t(locale, 'detail.tags')}</span>
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {translatedTool.tags.map((tag) => (
+          <span class="px-3 py-1 rounded-full text-[11px] font-medium bg-[#f5f5f5] text-[#404040] font-mono">{tag}</span>
+        ))}
+      </div>
+    </div>
+
+    <!-- Price Info -->
+    {translatedTool.priceSourceUrl && (
+      <div class="mb-8 p-4 border border-[#e0e0e0] rounded-xl bg-[#fafafa]">
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+          <span>💰</span>
+          <span>{t(locale, 'detail.pricing')}</span>
+        </h2>
+        <div class="flex flex-col gap-2 text-[13px] text-[#404040]">
+          <div class="flex justify-between">
+            <span>{t(locale, 'detail.startingPrice')}：</span>
+            <span class="font-mono font-medium">{priceDisplay}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>{t(locale, 'detail.billing')}：</span>
+            <span class="font-mono">{billingCycleLabels[translatedTool.billingCycle] || '—'}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>{t(locale, 'detail.priceLevel')}：</span>
+            <span>{priceLevelDisplay}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>{t(locale, 'detail.verified')}：</span>
+            <span>
+              {translatedTool.priceVerified ? (
+                <span class="text-[#2e7d32]">✓ {t(locale, 'detail.verified')}</span>
+              ) : (
+                <span class="text-[#808080]">{t(locale, 'detail.pending')}</span>
+              )}
+            </span>
+          </div>
+          {translatedTool.priceUpdatedAt && (
+            <div class="flex justify-between">
+              <span>{t(locale, 'detail.updated')}：</span>
+              <span class="font-mono text-[#808080]">{translatedTool.priceUpdatedAt}</span>
+            </div>
+          )}
+        </div>
+        {translatedTool.priceSourceUrl && (
+          <a href={translatedTool.priceSourceUrl} target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 mt-3 text-[12px] text-[#808080] hover:text-[#0a0a0a] font-mono">
+            <span>{t(locale, 'detail.viewSource')}</span>
+          </a>
+        )}
+      </div>
+    )}
+
+    <!-- Similar Tools -->
+    {similarTools.length > 0 && (
+      <div class="mb-8">
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+          <span>⇄</span>
+          <span>{t(locale, 'detail.similarTools')}</span>
+        </h2>
+        <div class="flex flex-col gap-3">
+          {similarTools.map((t) => (
+            <ToolListItem tool={t} variant="compact" locale={locale} />
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Target Users */}
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>👤</span>
+        <span>{t(locale, 'detail.bestFor')}</span>
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {translatedTool.targetUsers.map((user) => (
+          <span class="px-3 py-1.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white">{user}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</PageShell>

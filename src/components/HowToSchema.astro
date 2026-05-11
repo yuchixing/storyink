@@ -1,0 +1,44 @@
+---
+interface Step {
+  name: string;
+  text: string;
+  url?: string;
+}
+
+interface Props {
+  name: string;
+  description: string;
+  totalTime?: string;
+  estimatedCost?: {
+    currency: string;
+    value: string;
+  };
+  steps: Step[];
+}
+
+const { name, description, totalTime, estimatedCost, steps } = Astro.props;
+
+const howToSchema = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name,
+  description,
+  ...(totalTime ? { totalTime } : {}),
+  ...(estimatedCost ? {
+    estimatedCost: {
+      "@type": "MonetaryAmount",
+      currency: estimatedCost.currency,
+      value: estimatedCost.value
+    }
+  } : {}),
+  step: steps.map((step, index) => ({
+    "@type": "HowToStep",
+    position: index + 1,
+    name: step.name,
+    text: step.text,
+    ...(step.url ? { url: step.url } : {})
+  }))
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />

@@ -1,0 +1,43 @@
+{
+  "name": "storyink",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "prepare": "husky || true",
+    "deploy:local": "pnpm build && echo 'Build complete. Use GitHub Actions for actual deployment.'",
+    "deploy:cf": "node --env-file=.env.deploy scripts/deploy.mjs cloudflare",
+    "deploy:vercel": "node --env-file=.env.deploy scripts/deploy.mjs vercel",
+    "deploy:netlify": "node --env-file=.env.deploy scripts/deploy.mjs netlify",
+    "deploy:gh": "node --env-file=.env.deploy scripts/deploy.mjs github",
+    "deploy:all": "node --env-file=.env.deploy scripts/deploy.mjs all"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.9",
+    "@astrojs/react": "^5.0.4",
+    "@radix-ui/react-slot": "^1.2.0",
+    "astro": "^6.2.1",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.14.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwind-merge": "^3.2.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "husky": "^9.1.0",
+    "tailwindcss": "^4.1.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.5"
+  }
+}

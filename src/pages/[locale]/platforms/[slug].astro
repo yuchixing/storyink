@@ -1,0 +1,211 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import ToolListItem from "@/components/ToolListItem.astro";
+import { aiTools } from "@/data/tools";
+import { guides } from "@/data/guides";
+import { marketplaces } from "@/data/platforms";
+import { getToolsByPlatform, getGuidesByPlatform } from "@/data/queries";
+import { translatePlatform, translateTool, translateGuide } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { createPlatformPaths } from "@/i18n/paths";
+
+export function getStaticPaths() {
+  return createPlatformPaths();
+}
+
+const { locale } = Astro.params;
+const { platform } = Astro.props;
+
+const translatedPlatform = translatePlatform(platform, locale);
+const platformTools = getToolsByPlatform(platform.shortName).map(t => translateTool(t, locale));
+const platformGuides = getGuidesByPlatform(platform.shortName).map(g => translateGuide(g, locale));
+
+const relatedPlatforms = marketplaces
+  .filter(p => p.id !== platform.id && p.difficulty === platform.difficulty)
+  .slice(0, 2)
+  .map(p => translatePlatform(p, locale));
+
+const difficultyLabels: Record<string, string> = {
+  beginner: t(locale, 'detail.priceLevel') === 'Price Level' ? "Beginner Friendly" : "新手友好",
+  intermediate: t(locale, 'detail.priceLevel') === 'Price Level' ? "Intermediate" : "进阶",
+  advanced: t(locale, 'detail.priceLevel') === 'Price Level' ? "Advanced" : "高阶",
+};
+
+const difficultyColors: Record<string, { bg: string; text: string }> = {
+  beginner: { bg: "#e8f5e9", text: "#2e7d32" },
+  intermediate: { bg: "#fff3e0", text: "#ed6c02" },
+  advanced: { bg: "#fce4ec", text: "#c2185b" },
+};
+
+const toolsByCategory = platformTools.reduce((acc, tool) => {
+  if (!acc[tool.category]) acc[tool.category] = [];
+  acc[tool.category].push(tool);
+  return acc;
+}, {} as Record<string, typeof platformTools>);
+---
+
+<PageShell
+  locale={locale}
+  title={`${translatedPlatform.name} — ${t(locale, 'site.title')}`}
+  breadcrumb={[
+    { label: t(locale, 'nav.home'), href: `/${locale}` },
+    { label: t(locale, 'nav.platforms'), href: `/${locale}/platforms` },
+    { label: translatedPlatform.name }
+  ]}
+>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[900px] mx-auto">
+    <!-- Platform Header -->
+    <div class="mb-8">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-bold font-mono" style={`background: ${platform.iconBg}; color: ${platform.iconColor};`}>
+          {platform.icon}
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold text-[#0a0a0a]">{translatedPlatform.name}</h1>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-medium font-mono" style={`background: ${platform.badgeBg}; color: ${platform.badgeColor};`}>
+              {translatedPlatform.badge}
+            </span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium font-mono" style={`background: ${difficultyColors[platform.difficulty].bg}; color: ${difficultyColors[platform.difficulty].text};`}>
+              {difficultyLabels[platform.difficulty]}
+            </span>
+          </div>
+        </div>
+      </div>
+      <p class="text-[14px] text-[#404040] leading-relaxed mb-4">{translatedPlatform.description}</p>
+      
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-3 gap-4 p-4 border border-[#e0e0e0] rounded-xl bg-white">
+        <div>
+          <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.startupCost')}</div>
+          <div class="text-[15px] font-medium font-mono">{platform.startupCost}</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.tools')}</div>
+          <div class="text-[15px] font-medium font-mono">{platformTools.length} {t(locale, 'detail.unit')}</div>
+        </div>
+        <div>
+          <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-1 font-mono">{t(locale, 'detail.guidesCount')}</div>
+          <div class="text-[15px] font-medium font-mono">{platformGuides.length} {t(locale, 'detail.unitGuide')}</div>
+        </div>
+      </div>
+    </div>
+
+    {/* Features */}
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>◈</span>
+        <span>{t(locale, 'detail.features')}</span>
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {translatedPlatform.features.map(f => (
+          <span class="px-3 py-1.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white font-mono">{f}</span>
+        ))}
+      </div>
+    </div>
+
+    {/* Best For */}
+    <div class="mb-8">
+      <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+        <span>👤</span>
+        <span>{t(locale, 'detail.bestFor')}</span>
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {platform.bestFor.map(user => (
+          <span class="px-3 py-1.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white">{user}</span>
+        ))}
+      </div>
+    </div>
+
+    {/* Tools by Category */}
+    {Object.keys(toolsByCategory).length > 0 && (
+      <div class="mb-8">
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+          <span>🔧</span>
+          <span>{t(locale, 'detail.recommendedTools')}</span>
+        </h2>
+        <div class="flex flex-col gap-6">
+          {Object.entries(toolsByCategory).map(([category, tools]) => (
+            <div>
+              <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono">{category}</div>
+              <div class="flex flex-col gap-2">
+                {tools.map(tool => (
+                  <ToolListItem tool={tool} variant="compact" locale={locale} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Guides */}
+    {platformGuides.length > 0 && (
+      <div class="mb-8">
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+          <span>📚</span>
+          <span>{t(locale, 'detail.relatedGuides')}</span>
+        </h2>
+        <div class="flex flex-col gap-3">
+          {platformGuides.map(g => (
+            <a href={`/${locale}/guides/${g.slug}`} class="border border-[#e0e0e0] rounded-xl p-4 bg-white hover:border-[#404040] transition-all">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-bold font-mono" style={`background: ${g.iconBg}; color: ${g.iconColor};`}>
+                  {g.icon}
+                </div>
+                <span class="text-xs font-semibold">{g.targetPlatform}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium font-mono" style={`background: ${g.badgeBg}; color: ${g.badgeColor};`}>
+                  {g.badge}
+                </span>
+              </div>
+              <h3 class="text-sm font-semibold mb-1">{g.title}</h3>
+              <p class="text-[12px] text-[#404040]">{g.description}</p>
+              <div class="flex gap-3 mt-2 text-[11px] text-[#808080] font-mono">
+                <span>💰 {g.budget}</span>
+                <span>⏱ {g.time}</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* Related Platforms */}
+    {relatedPlatforms.length > 0 && (
+      <div class="mb-8">
+        <h2 class="text-base font-semibold mb-3 flex items-center gap-2">
+          <span>⇄</span>
+          <span>{t(locale, 'detail.similarPlatforms')}</span>
+        </h2>
+        <div class="flex flex-col gap-3">
+          {relatedPlatforms.map(p => (
+            <a href={`/${locale}/platforms/${p.slug}`} class="border border-[#e0e0e0] rounded-xl p-4 bg-white hover:border-[#404040] transition-all">
+              <div class="flex items-center gap-2 mb-2">
+                <div class="w-6 h-6 rounded-md flex items-center justify-center text-[10px] font-bold font-mono" style={`background: ${p.iconBg}; color: ${p.iconColor};`}>
+                  {p.icon}
+                </div>
+                <span class="text-sm font-semibold">{p.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-medium font-mono" style={`background: ${p.badgeBg}; color: ${p.badgeColor};`}>
+                  {p.badge}
+                </span>
+              </div>
+              <p class="text-[12px] text-[#404040]">{p.description}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {/* CTA */}
+    <div class="p-5 border border-[#e0e0e0] rounded-xl bg-[#fafafa] text-center">
+      <div class="text-sm font-semibold mb-2">📬 {t(locale, 'detail.getUpdates')}</div>
+      <div class="text-xs text-[#404040] mb-3">{t(locale, 'detail.subscribeDesc')}</div>
+      <div class="flex gap-2 max-w-[400px] mx-auto">
+        <input type="email" placeholder="your@email.com" class="flex-1 px-3 py-2 border border-[#e0e0e0] rounded-lg text-[13px] focus:outline-none focus:border-[#0a0a0a] bg-white" />
+        <button class="px-4 py-2 border border-[#0a0a0a] rounded-lg text-[13px] text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all font-mono">
+          {t(locale, 'header.subscribe')}
+        </button>
+      </div>
+    </div>
+  </div>
+</PageShell>

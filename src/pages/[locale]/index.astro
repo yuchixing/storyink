@@ -1,0 +1,224 @@
+---
+import PageShell from "@/components/PageShell.astro";
+import ToolListItem from "@/components/ToolListItem.astro";
+import { aiTools } from "@/data/tools";
+import { guides } from "@/data/guides";
+import { getFeaturedToolsLocale, translateTool, translateGuide } from "@/data/queries-translated";
+import { t } from "@/i18n";
+import { locales } from "@/i18n/types";
+import { getArticles } from "@/i18n/data/articles";
+
+export function getStaticPaths() {
+  return locales.map(locale => ({ params: { locale } }));
+}
+
+const { locale } = Astro.params;
+const featuredTools = getFeaturedToolsLocale(locale);
+const hotTools = aiTools.slice(0, 4).map(tool => translateTool(tool, locale));
+const featuredGuides = guides.slice(0, 3).map(guide => translateGuide(guide, locale));
+const articles = getArticles(locale);
+
+const filters = {
+  platform: [t(locale, 'tools.filter.all'), "Temu", "TikTok Shop", "Shopee", locale === 'zh' ? "亚马逊" : "Amazon"],
+  price: [t(locale, 'tools.filter.all'), t(locale, 'tool.free'), "<$50/月", "$50-200/月"],
+  feature: [t(locale, 'tools.filter.all'), locale === 'zh' ? "AI 选品" : "AI Product Research", locale === 'zh' ? "内容生成" : "Content Gen", locale === 'zh' ? "客服" : "Customer Service"]
+};
+---
+
+<PageShell showRightPanel={true} locale={locale}>
+  <div class="p-4 sm:p-6 lg:p-8 max-w-[1100px] mx-auto">
+    <!-- Hero -->
+    <div class="mb-8">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#fff3ef] text-[#ff6b35] text-xs font-medium rounded-full mb-4">
+        <span>◈</span>
+        <span>{t(locale, 'detail.forCrossBorderSellers')}</span>
+      </div>
+      <h1 class="text-2xl sm:text-[32px] font-bold tracking-tight mb-3 text-[#0a0a0a] leading-tight">
+        {t(locale, 'hero.title')}
+      </h1>
+      <p class="text-[15px] text-[#404040] mb-5 max-w-[480px] leading-relaxed">
+        {t(locale, 'hero.subtitle')}
+      </p>
+      <div class="flex gap-3 flex-wrap mb-6">
+        <a href={`/${locale}/scene-guide`} class="px-5 py-2.5 border border-[#0a0a0a] rounded-lg text-[13px] text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all flex items-center gap-2">
+          <span>→</span>
+          <span>{t(locale, 'hero.cta')}</span>
+        </a>
+        <a href={`/${locale}/tools`} class="px-5 py-2.5 border border-[#e0e0e0] rounded-lg text-[13px] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a] transition-all flex items-center gap-2">
+          <span>⌕</span>
+          <span>{t(locale, 'hero.secondaryCta')}</span>
+        </a>
+      </div>
+      <div class="flex gap-8 sm:gap-10 pt-6 border-t border-[#e0e0e0] flex-wrap">
+        <div>
+          <div class="text-2xl font-medium text-[#0a0a0a] font-mono">32</div>
+          <div class="text-[11px] text-[#808080] uppercase tracking-wider mt-1 font-mono">{t(locale, 'detail.toolsCount')}</div>
+        </div>
+        <div>
+          <div class="text-2xl font-medium text-[#0a0a0a] font-mono">8</div>
+          <div class="text-[11px] text-[#808080] uppercase tracking-wider mt-1 font-mono">{t(locale, 'detail.guidesCount')}</div>
+        </div>
+        <div>
+          <div class="text-2xl font-medium text-[#0a0a0a] font-mono">4</div>
+          <div class="text-[11px] text-[#808080] uppercase tracking-wider mt-1 font-mono">{t(locale, 'detail.platformsCount')}</div>
+        </div>
+        <div>
+          <div class="text-2xl font-medium text-[#0a0a0a] font-mono">16</div>
+          <div class="text-[11px] text-[#808080] uppercase tracking-wider mt-1 font-mono">{t(locale, 'detail.scenariosCount')}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Guide Cards -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>🎯</span>
+          <span>{t(locale, 'section.featuredGuides')}</span>
+        </div>
+        <a href={`/${locale}/guides`} class="text-xs text-[#808080] hover:text-[#0a0a0a] font-mono">{t(locale, 'detail.viewAll')}</a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {featuredGuides.map(guide => (
+          <a href={`/${locale}/guides/${guide.slug}`} class="border border-[#e0e0e0] rounded-xl p-5 bg-white hover:border-[#404040] hover:shadow-sm transition-all cursor-pointer group">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold font-mono" style={`background: ${guide.iconBg}; color: ${guide.iconColor};`}>
+                  {guide.icon}
+                </div>
+                <span class="text-sm font-semibold">{guide.targetPlatform}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-medium font-mono" style={`background: ${guide.badgeBg}; color: ${guide.badgeColor};`}>
+                {guide.badge}
+              </span>
+            </div>
+            <h3 class="text-[15px] font-semibold mb-2 leading-snug group-hover:text-[#ff6b35] transition-colors">{guide.title}</h3>
+            <p class="text-[13px] text-[#404040] mb-4 leading-relaxed">{guide.description}</p>
+            <div class="flex gap-4 text-xs text-[#808080] font-mono">
+              <span class="flex items-center gap-1">💰 {guide.budget}</span>
+              <span class="flex items-center gap-1">⏱ {guide.time}</span>
+              <span class="flex items-center gap-1">📋 {guide.toolCount} {t(locale, 'detail.unitTool')}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Hot Tools -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>🔥</span>
+          <span>{t(locale, 'section.popularTools')}</span>
+        </div>
+        <a href={`/${locale}/tools`} class="text-xs text-[#808080] hover:text-[#0a0a0a] font-mono">{t(locale, 'detail.viewAll')}</a>
+      </div>
+      <div class="flex flex-col gap-3">
+        {hotTools.map(tool => (
+          <ToolListItem tool={tool} variant="compact" locale={locale} />
+        ))}
+      </div>
+    </div>
+
+    <!-- Latest Articles -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-base font-semibold">
+          <span>📚</span>
+          <span>{t(locale, 'section.latestArticles')}</span>
+        </div>
+        <a href={`/${locale}/guides`} class="text-xs text-[#808080] hover:text-[#0a0a0a] font-mono">{t(locale, 'detail.viewAll')}</a>
+      </div>
+      <div class="flex flex-col gap-px bg-[#e0e0e0] rounded-xl overflow-hidden border border-[#e0e0e0]">
+        {articles.map(article => (
+          <a href={`/${locale}/guides/${article.slug}`} class="bg-white px-5 py-3.5 flex items-center gap-4 hover:bg-[#fafafa] transition-all cursor-pointer">
+            <span class="text-xs text-[#808080] font-mono w-6 flex-shrink-0">{article.num}</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium truncate">{article.title}</div>
+              <div class="text-xs text-[#808080] font-mono mt-0.5">{article.meta}</div>
+            </div>
+            <span class="text-[#808080] text-sm">→</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel Slot -->
+  <div slot="right-panel">
+    <!-- Quick Filters -->
+    <div class="mb-7">
+      <div class="flex items-center gap-1.5 text-sm font-semibold mb-1">
+        <span>◈</span>
+        <span>{t(locale, 'detail.quickFilters')}</span>
+      </div>
+      <div class="text-[11px] text-[#808080] mb-3 font-mono">{t(locale, 'detail.filterBy')}</div>
+      
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono">{t(locale, 'tools.filter.platform')}</div>
+        <div class="flex flex-wrap gap-1.5">
+          {filters.platform.map((tag, i) => (
+            <span class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${i === 0 ? 'border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]' : 'border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]'}`}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+      
+      <div class="mb-4">
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono">{t(locale, 'tools.filter.price')}</div>
+        <div class="flex flex-wrap gap-1.5">
+          {filters.price.map((tag, i) => (
+            <span class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${i === 0 ? 'border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]' : 'border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]'}`}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+      
+      <div>
+        <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-2 font-mono">{t(locale, 'tools.filter.category')}</div>
+        <div class="flex flex-wrap gap-1.5">
+          {filters.feature.map((tag, i) => (
+            <span class={`px-3 py-1 rounded-full text-xs font-mono border cursor-pointer transition-all ${i === 0 ? 'border-[#0a0a0a] text-[#0a0a0a] bg-[#f5f5f5]' : 'border-[#e0e0e0] text-[#404040] bg-white hover:border-[#0a0a0a] hover:text-[#0a0a0a]'}`}>
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Newsletter -->
+    <div class="mb-7">
+      <div class="border border-[#e0e0e0] rounded-xl p-4 bg-[#fafafa]">
+        <div class="text-sm font-semibold mb-1.5">📬 {t(locale, 'detail.weeklyPicks')}</div>
+        <div class="text-xs text-[#404040] mb-3 leading-relaxed">{t(locale, 'detail.subscribeDesc')}</div>
+        <input type="email" placeholder="your@email.com" class="w-full px-3 py-2 border border-[#e0e0e0] rounded-md text-xs mb-2 focus:outline-none focus:border-[#0a0a0a]" />
+        <button class="w-full py-2 border border-[#0a0a0a] rounded-md text-xs text-white bg-[#0a0a0a] hover:bg-white hover:text-[#0a0a0a] transition-all font-mono">{t(locale, 'header.subscribe')}</button>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div>
+      <div class="flex items-center gap-1.5 text-sm font-semibold mb-1">
+        <span>◎</span>
+        <span>{t(locale, 'detail.overview')}</span>
+      </div>
+      <div class="text-[11px] text-[#808080] mb-3 font-mono">{t(locale, 'detail.thisWeek')}</div>
+      <div class="flex flex-col gap-2.5">
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-[#404040]">{t(locale, 'detail.newTools')}</span>
+          <span class="text-[13px] font-medium font-mono">+3</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-[#404040]">{t(locale, 'detail.updatedGuides')}</span>
+          <span class="text-[13px] font-medium font-mono">+2</span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-[#404040]">{t(locale, 'detail.priceChecks')}</span>
+          <span class="text-[13px] font-medium font-mono">12 {t(locale, 'detail.unitTool')}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</PageShell>

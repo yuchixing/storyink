@@ -1,0 +1,78 @@
+---
+import type { AITool } from "@/data/tools";
+import { t } from "@/i18n";
+import type { Locale } from "@/i18n";
+
+interface Props {
+  tool: AITool;
+  variant?: "compact" | "full";
+  locale?: Locale;
+}
+
+const { tool, variant = "full", locale = 'zh' } = Astro.props;
+
+const priceDisplay = tool.startingPrice
+  ? `$${tool.startingPrice}${tool.billingCycle === "monthly" ? t(locale, 'tool.perMonth') : ""}${t(locale, 'detail.unit')}`
+  : t(locale, 'tool.free');
+---
+
+<a
+  href={`/${locale}/tools/${tool.slug}`}
+  class="border border-[#e0e0e0] rounded-xl p-4 bg-white flex gap-3.5 items-start hover:border-[#404040] transition-all"
+>
+  <div
+    class="w-11 h-11 rounded-lg bg-[#f5f5f5] border border-[#e0e0e0] flex items-center justify-center text-base font-bold font-mono flex-shrink-0"
+  >
+    {tool.name.charAt(0)}
+  </div>
+  <div class="flex-1 min-w-0">
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-sm font-semibold">{tool.name}</span>
+      <span class="text-[13px] font-medium text-[#ed6c02] font-mono"
+        >★ {tool.rating}</span
+      >
+    </div>
+    <p class="text-[13px] text-[#404040] mb-2.5 leading-relaxed">
+      {tool.shortDescription}
+    </p>
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="text-[13px] font-medium font-mono">{priceDisplay}</span>
+      <span
+        class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#f5f5f5] text-[#404040] font-mono"
+        >{tool.category}</span
+      >
+      {
+        tool.freeTrial && (
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e3f2fd] text-[#1565c0] font-mono">
+            {t(locale, 'tool.freeTrial')}
+          </span>
+        )
+      }
+      {
+        tool.chineseSupport ? (
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#e8f5e9] text-[#2e7d32] font-mono">
+            {t(locale, 'tool.chineseSupport')}
+          </span>
+        ) : (
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#fafafa] text-[#808080] border border-[#e0e0e0] font-mono">
+            {t(locale, 'tool.noChinese')}
+          </span>
+        )
+      }
+    </div>
+    {
+      variant === "full" && (
+        <div class="flex gap-2 mt-2">
+          {tool.supportedPlatforms.slice(0, 3).map((p) => (
+            <span class="text-[11px] text-[#808080] font-mono">{p}</span>
+          ))}
+          {tool.supportedPlatforms.length > 3 && (
+            <span class="text-[11px] text-[#808080] font-mono">
+              +{tool.supportedPlatforms.length - 3}
+            </span>
+          )}
+        </div>
+      )
+    }
+  </div>
+</a>

@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  summary: string;
+  keyPoints: string[];
+  locale?: string;
+}
+
+const { title, summary, keyPoints, locale = 'zh' } = Astro.props;
+---
+
+<div class="ai-summary border border-[#e0e0e0] rounded-xl p-5 bg-[#fafafa] mb-6">
+  <div class="text-[11px] font-semibold text-[#808080] uppercase tracking-wider mb-3 font-mono">
+    {locale === 'zh' ? '核心答案' : 'Key Takeaway'}
+  </div>
+  <p class="text-[14px] text-[#0a0a0a] leading-relaxed mb-3 font-medium">
+    <strong>{title}</strong>：{summary}
+  </p>
+  <ul class="flex flex-col gap-1.5">
+    {keyPoints.map(point => (
+      <li class="text-[13px] text-[#404040] flex items-start gap-2">
+        <span class="text-[#ff6b35] mt-0.5">▸</span>
+        <span>{point}</span>
+      </li>
+    ))}
+  </ul>
+</div>

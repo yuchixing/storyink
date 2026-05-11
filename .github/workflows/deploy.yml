@@ -1,0 +1,183 @@
+name: Deploy to Multiple Platforms
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: '部署环境'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - staging
+          - production
+      deploy_vercel:
+        description: 'Deploy to Vercel'
+        required: true
+        default: false
+        type: boolean
+      deploy_cloudflare:
+        description: 'Deploy to Cloudflare Pages (Primary)'
+        required: true
+        default: true
+        type: boolean
+      deploy_netlify:
+        description: 'Deploy to Netlify'
+        required: true
+        default: false
+        type: boolean
+      deploy_github_pages:
+        description: 'Deploy to GitHub Pages'
+        required: true
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-${{ github.ref }}-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Astro Site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm build
+        env:
+          ASTRO_ENV: ${{ github.event.inputs.environment || 'production' }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.event.inputs.environment || 'production' }}
+          path: dist/
+          retention-days: 1
+
+  deploy-cloudflare:
+    name: Deploy to Cloudflare Pages (${{ github.event.inputs.environment || 'production' }})
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || inputs.deploy_cloudflare == true
+    environment:
+      name: cloudflare-pages-${{ github.event.inputs.environment || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.event.inputs.environment || 'production' }}
+          path: dist/
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=${{ secrets.CLOUDFLARE_PROJECT_NAME }} --branch=${{ github.event.inputs.environment || 'main' }}
+
+  deploy-vercel:
+    name: Deploy to Vercel (${{ github.event.inputs.environment || 'production' }})
+    needs: build
+    runs-on: ubuntu-latest
+    if: inputs.deploy_vercel == true
+    environment:
+      name: vercel-${{ github.event.inputs.environment || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.event.inputs.environment || 'production' }}
+          path: dist/
+
+      - name: Install Vercel CLI
+        run: npm install -g vercel@latest
+
+      - name: Deploy to Vercel
+        id: deploy
+        run: |
+          if [ "${{ github.event.inputs.environment }}" = "staging" ]; then
+            vercel deploy dist --token=${{ secrets.VERCEL_TOKEN }}
+          else
+            vercel deploy dist --prod --token=${{ secrets.VERCEL_TOKEN }}
+          fi
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
+  deploy-netlify:
+    name: Deploy to Netlify (${{ github.event.inputs.environment || 'production' }})
+    needs: build
+    runs-on: ubuntu-latest
+    if: inputs.deploy_netlify == true
+    environment:
+      name: netlify-${{ github.event.inputs.environment || 'production' }}
+      url: ${{ steps.deploy.outputs.url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.event.inputs.environment || 'production' }}
+          path: dist/
+
+      - name: Install Netlify CLI
+        run: npm install -g netlify-cli@latest
+
+      - name: Deploy to Netlify
+        id: deploy
+        run: |
+          if [ "${{ github.event.inputs.environment }}" = "staging" ]; then
+            netlify deploy --dir=dist --site=${{ secrets.NETLIFY_SITE_ID }} --auth=${{ secrets.NETLIFY_AUTH_TOKEN }}
+          else
+            netlify deploy --dir=dist --prod --site=${{ secrets.NETLIFY_SITE_ID }} --auth=${{ secrets.NETLIFY_AUTH_TOKEN }}
+          fi
+
+  deploy-github-pages:
+    name: Deploy to GitHub Pages (${{ github.event.inputs.environment || 'production' }})
+    needs: build
+    runs-on: ubuntu-latest
+    if: inputs.deploy_github_pages == true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages-${{ github.event.inputs.environment || 'production' }}
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.event.inputs.environment || 'production' }}
+          path: dist/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload to GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
